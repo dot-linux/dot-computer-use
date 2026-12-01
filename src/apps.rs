@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Installed applications, from their desktop entries, filtered as the
-// Cutefish application registry filters them.
+// Dot application registry filters them.
 
 use std::collections::HashSet;
 use std::fs;
@@ -161,7 +161,7 @@ fn desktop_files(dir: &Path, prefix: &str, files: &mut Vec<(String, PathBuf)>) {
 fn entries() -> Vec<App> {
     let locales = locale_names();
     let desktops: Vec<String> = session::variable("XDG_CURRENT_DESKTOP")
-        .unwrap_or_else(|| "Cutefish".into())
+        .unwrap_or_else(|| "Dot".into())
         .split(':')
         .filter(|d| !d.is_empty())
         .map(str::to_string)
@@ -206,7 +206,7 @@ fn starts_with_word(value: &str, prefix: &str) -> bool {
 }
 
 // The entry of a window's app_id, scored as the dock scores a Wayland window
-// (cutefish-framework `ApplicationRegistry::resolveWindow` with only the
+// (dot-framework `ApplicationRegistry::resolveWindow` with only the
 // app_id, which stands in for the window class too).
 pub fn for_window<'a>(apps: &'a [App], app_id: &str) -> Option<&'a App> {
     let wanted = app_id.trim().to_lowercase();
@@ -282,7 +282,7 @@ mod tests {
     use super::*;
 
     fn desktops() -> Vec<String> {
-        vec!["Cutefish".to_string()]
+        vec!["Dot".to_string()]
     }
 
     #[test]
@@ -302,9 +302,9 @@ mod tests {
         assert!(hidden("NoDisplay=true"));
         assert!(hidden("Hidden=true"));
         assert!(hidden("OnlyShowIn=KDE;"));
-        assert!(hidden("NotShowIn=GNOME;Cutefish;"));
+        assert!(hidden("NotShowIn=GNOME;Dot;"));
         assert!(hidden("TryExec=/nonexistent/program"));
-        assert!(!hidden("OnlyShowIn=GNOME;cutefish;"));
+        assert!(!hidden("OnlyShowIn=GNOME;dot;"));
         assert!(parse("x", "x", "[Desktop Entry]\nType=Link\nName=X\n", &locales, &desktops()).is_none());
     }
 
@@ -320,12 +320,12 @@ mod tests {
         let apps = vec![
             app("org.gnome.gedit", "Text Editor", Some("Texteditor")),
             app("firefox-esr", "Firefox ESR", None),
-            app("cutefish-terminal", "Terminal", Some("Konsole")),
+            app("dot-terminal", "Terminal", Some("Konsole")),
             app("xterm", "XTerm", None),
         ];
         assert_eq!(find(&apps, "org.gnome.gedit.desktop").unwrap().id, "org.gnome.gedit");
         assert_eq!(find(&apps, "text editor").unwrap().id, "org.gnome.gedit");
-        assert_eq!(find(&apps, "konsole").unwrap().id, "cutefish-terminal");
+        assert_eq!(find(&apps, "konsole").unwrap().id, "dot-terminal");
         assert_eq!(find(&apps, "firefox").unwrap().id, "firefox-esr");
         assert_eq!(find(&apps, "xterm").unwrap().id, "xterm");
         assert!(find(&apps, "term").unwrap_err().contains("Several"));

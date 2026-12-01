@@ -31,9 +31,9 @@ use wayland_protocols::xdg::xdg_output::zv1::client::{
 use crate::image::{self, Frame, Layout, Rect};
 use crate::keys::Key;
 use crate::session;
-use crate::protocol::cutefish_computer_control_manager_v1::CutefishComputerControlManagerV1 as ControlManager;
-use crate::protocol::cutefish_computer_control_v1::{
-    self as control_v1, CutefishComputerControlV1 as Control, Rejection, RevokeReason,
+use crate::protocol::dot_computer_control_manager_v1::DotComputerControlManagerV1 as ControlManager;
+use crate::protocol::dot_computer_control_v1::{
+    self as control_v1, DotComputerControlV1 as Control, Rejection, RevokeReason,
     State as KeyState, WindowState,
 };
 
@@ -250,7 +250,7 @@ impl Desktop {
         let (globals, queue) = registry_queue_init::<State>(&connection).map_err(protocol_error)?;
         let qh = queue.handle();
         let control_manager = globals.bind::<ControlManager, _, _>(&qh, 1..=1, ()).map_err(|_| {
-            "This session does not let cutefish-computer-use control the computer.".to_string()
+            "This session does not let dot-computer-use control the computer.".to_string()
         })?;
         let missing = |name: &str| format!("The compositor has no {name}.");
         let shm = globals.bind(&qh, 1..=1, ()).map_err(|_| missing("wl_shm"))?;
@@ -574,7 +574,7 @@ impl Desktop {
         let size = stride * height;
 
         // SAFETY: memfd_create takes a NUL-terminated name and returns a new fd.
-        let fd = unsafe { libc::memfd_create(c"cutefish-computer-use".as_ptr(), libc::MFD_CLOEXEC) };
+        let fd = unsafe { libc::memfd_create(c"dot-computer-use".as_ptr(), libc::MFD_CLOEXEC) };
         if fd < 0 {
             return Err(failed());
         }

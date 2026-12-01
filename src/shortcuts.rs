@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // The session's keyboard shortcuts, from the compositor's
-// org.cutefish.Shortcuts1, written as the chords press_keys takes.
+// org.dot.Shortcuts1, written as the chords press_keys takes.
 
 use serde_json::Value;
 
